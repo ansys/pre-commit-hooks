@@ -98,7 +98,7 @@ _PUBLIC_ISSUE_WARNING: Final[re.Pattern[str]] = re.compile(
 
 
 def _load_toml_configuration(repository_root: Path, filename: str) -> dict[str, object] | str:
-    """Read and parse a TOML file, returning an explicit error on failure."""
+    """Read and parse a TOML file or return an explicit warning."""
     content = file_content(repository_root, filename)
     if content is None:
         return f"WARNING: {filename} not found or not readable, so this check was skipped."
