@@ -7,3 +7,18 @@ maintenance:
 dependencies:
 - changed-files:
   - any-glob-to-any-file: ['requirements/*']
+add-license-headers:
+- changed-files:
+  - any-glob-to-any-file:
+    - 'src/ansys/pre_commit_hooks/add_license_headers.py'
+    - 'tests/test_add_license_headers.py'
+    - 'tests/test_add_license_headers_files/**/*'
+    - 'doc/source/getting-started/add-license-headers/**/*'
+pyansys-quality-report:
+- changed-files:
+  - any-glob-to-any-file:
+    - 'src/ansys/pre_commit_hooks/pyansys_quality_report.py'
+    - 'src/ansys/pre_commit_hooks/quality_rules/**/*'
+    - 'tests/test_pyansys_quality_report.py'
+    - 'tests/test_*_rules.py'
+    - 'doc/source/getting-started/pyansys-quality-report/**/*'

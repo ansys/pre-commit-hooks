@@ -25,3 +25,11 @@
 - name: release
   description: Anything related to an incoming release
   color: ffffff
+
+- name: add-license-headers
+  description: Anything related to the add-license-headers hook
+  color: 5319e7
+
+- name: pyansys-quality-report
+  description: Anything related to the pyansys-quality-report hook
+  color: 008672
