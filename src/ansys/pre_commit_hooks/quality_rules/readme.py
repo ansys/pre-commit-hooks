@@ -36,6 +36,7 @@ The checks cover:
     - PyPI badge
     - Project license badge
     - GitHub Actions CI badge
+    - Markdown reference labels are resolved when checking badge images
 
 * Content sections
     - Installation
