@@ -9,6 +9,73 @@ This document contains the release notes for the project.
 
 .. towncrier release notes start
 
+`0.8.5 <https://github.com/ansys/pre-commit-hooks/releases/tag/v0.8.5>`_ - December 07, 2026
+============================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Add rule to enforce cooldown for manual update
+          - `#541 <https://github.com/ansys/pre-commit-hooks/pull/541>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Ansys actions v11.2.0, code style checker, removal of Python 3.10 and 3.11
+          - `#533 <https://github.com/ansys/pre-commit-hooks/pull/533>`_
+
+        * - Correct local action and build backend checks
+          - `#540 <https://github.com/ansys/pre-commit-hooks/pull/540>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump the actions group with 13 updates
+          - `#535 <https://github.com/ansys/pre-commit-hooks/pull/535>`_
+
+        * - Bump the python-deps group with 6 updates
+          - `#536 <https://github.com/ansys/pre-commit-hooks/pull/536>`_
+
+        * - Bump https://github.com/gitleaks/gitleaks from v8.30.0 to 8.30.1 in the pre-commit-hooks group
+          - `#537 <https://github.com/ansys/pre-commit-hooks/pull/537>`_
+
+        * - Bump the python-deps group across 1 directory with 2 updates
+          - `#539 <https://github.com/ansys/pre-commit-hooks/pull/539>`_
+
+        * - Bump the python-deps group with 2 updates
+          - `#544 <https://github.com/ansys/pre-commit-hooks/pull/544>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Freeze hook versions in the \`\`.pre-commit-config.yaml\`\` file
+          - `#543 <https://github.com/ansys/pre-commit-hooks/pull/543>`_
+
+        * - Add labels for hooks
+          - `#545 <https://github.com/ansys/pre-commit-hooks/pull/545>`_
+
+        * - Update python support
+          - `#546 <https://github.com/ansys/pre-commit-hooks/pull/546>`_
+
+
 `0.8.4 <https://github.com/ansys/pre-commit-hooks/releases/tag/v0.8.4>`_ - November 23, 2026
 ============================================================================================
 
