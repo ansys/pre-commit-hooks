@@ -13,7 +13,7 @@
   pass_filenames: false
 - id: "pyansys-quality-report"
   name: "PyAnsys Quality Report"
-  description: "Check repository README quality"
+  description: "Check repository quality"
   entry: pyansys-quality-report
   language: python
   pass_filenames: false

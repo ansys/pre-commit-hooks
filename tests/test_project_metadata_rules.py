@@ -210,8 +210,8 @@ def test_readme_rejects_invalid_declarations(tmp_path, declaration, message):
 @pytest.mark.parametrize(
     ("spec", "versions", "valid"),
     [
-        (">=3.12,<3.15", ["3.12", "3.13", "3.14"], True),
-        (">=3.12", ["3.12", "3.13", "3.14"], True),
+        (">=3.12,<3.16", ["3.12", "3.13", "3.14", "3.15"], True),
+        (">=3.12", ["3.12", "3.13", "3.14", "3.15"], True),
         (">=3.12", ["3.11"], False),
         (">=3.12,<3.13", ["3.9", "3.13"], False),
         (">=3.12,<4,!=3.13.*", ["3.13"], False),
