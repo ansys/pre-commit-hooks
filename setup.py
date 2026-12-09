@@ -46,7 +46,7 @@ setup(
         "PyYAML==6.0.4",
         "reuse==6.3.0",
         "requests==2.34.2",
-        "semver==3.1.2",
+        "semver==3.2.0",
         "toml==0.10.2",
     ],
     extras_require={

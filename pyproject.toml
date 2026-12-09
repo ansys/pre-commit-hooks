@@ -5,7 +5,7 @@ requires = [
     "Jinja2==3.1.6",
     "reuse==6.3.0",
     "requests==2.34.2",
-    "semver==3.1.2",
+    "semver==3.2.0",
     "toml==0.10.2",
     "wheel",
 ]
@@ -24,11 +24,11 @@ dependencies = [
     "GitPython==3.2.1",
     "importlib-metadata==10.2.0",
     "Jinja2==3.1.6",
-    "packaging==26.3",
+    "packaging==26.4",
     "PyYAML==6.0.4",
     "reuse==6.3.0",
     "requests==2.34.2",
-    "semver==3.1.2",
+    "semver==3.2.0",
 ]
 
 [tool.setuptools.dynamic]
