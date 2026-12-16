@@ -46,7 +46,7 @@ setup(
         "PyYAML==6.0.4",
         "reuse==6.3.0",
         "requests==2.34.2",
-        "semver==3.2.0",
+        "semver==3.2.1",
         "toml==0.10.2",
     ],
     extras_require={
@@ -54,7 +54,7 @@ setup(
             "ansys-sphinx-theme[autoapi]==1.12.1",
             "numpydoc==1.11.0",
             "sphinx==9.1.1",
-            "sphinx-autodoc-typehints==3.17.7",
+            "sphinx-autodoc-typehints==3.17.10",
             "sphinx-copybutton==0.5.2",
             "sphinx_design==0.8.0",
         ],
