@@ -366,7 +366,9 @@ def generate_license_file(
     from jinja2 import Environment, FileSystemLoader
 
     loader = FileSystemLoader(searchpath=template_parent_dir)
-    env = Environment(loader=loader)  # nosec
+    # Keep the template's trailing newline so the generated LICENSE ends with one,
+    # matching what end-of-file fixers expect.
+    env = Environment(loader=loader, keep_trailing_newline=True)  # nosec
     # Get the template for the specified license file
     template = env.get_template(f"{license}.txt")
     # Generate the file content from the template

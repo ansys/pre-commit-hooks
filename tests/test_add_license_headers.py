@@ -1141,6 +1141,44 @@ def test_apache_license_year_update_preserves_boilerplate(tmp_path):
 
 
 @pytest.mark.add_license_headers
+@pytest.mark.parametrize("license", ["MIT", "Apache-2.0"])
+def test_generated_license_file_ends_with_single_newline(tmp_path, license):
+    """Test that a generated LICENSE file ends with exactly one newline.
+
+    Regression test: Jinja drops a template's trailing newline by default, so the
+    generated LICENSE had no final newline and conflicted with end-of-file fixers.
+    """
+    template_dir = Path(REPO_PATH) / "src" / "ansys" / "pre_commit_hooks" / "assets" / "LICENSES"
+    license_file = tmp_path / "LICENSE"
+
+    hook.generate_license_file(template_dir, "2023", license_file, license)
+
+    content = license_file.read_text(encoding="utf-8")
+    assert content.endswith("\n")
+    assert not content.endswith("\n\n")
+
+
+@pytest.mark.add_license_headers
+def test_regenerated_license_without_copyright_keeps_trailing_newline(tmp_path):
+    """Test that regenerating a LICENSE without a copyright line keeps the final newline."""
+    license_file = tmp_path / "LICENSE"
+    mit_body = (
+        Path(REPO_PATH) / "src" / "ansys" / "pre_commit_hooks" / "assets" / "LICENSES" / "MIT.txt"
+    ).read_text(encoding="utf-8")
+    # Drop the copyright line so the hook regenerates the file from the template.
+    license_file.write_text(
+        "".join(line for line in mit_body.splitlines(keepends=True) if "Copyright" not in line),
+        encoding="utf-8",
+    )
+
+    hook.update_license_file(license_file, "2023 - 2026", "MIT")
+
+    content = license_file.read_text(encoding="utf-8")
+    assert f"Copyright (c) 2023 - 2026 {DEFAULT_COPYRIGHT}" in content
+    assert content.endswith("SOFTWARE.\n")
+
+
+@pytest.mark.add_license_headers
 def test_line_endings(tmp_path: pytest.TempPathFactory):
     """Test line endings remain the same before and after running the hook."""
     # List of files to be git added
