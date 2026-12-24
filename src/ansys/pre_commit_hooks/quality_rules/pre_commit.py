@@ -142,8 +142,10 @@ def _configured_hooks(configuration: Mapping[str, object]) -> Iterator[Mapping[s
                     yield hook
 
 
-def _check_repository(repository_root: Path, repository_name: str) -> RuleCheckResult:
-    """Check whether a required repository has at least one configured hook.
+def _check_repository(
+    repository_root: Path, repository_name: str, hook_ids: frozenset[str] | None = None
+) -> RuleCheckResult:
+    """Check whether a required repository has a configured hook.
 
     Parameters
     ----------
@@ -151,11 +153,14 @@ def _check_repository(repository_root: Path, repository_name: str) -> RuleCheckR
         Repository root directory.
     repository_name : str
         Repository path suffix to match, for example ``"ansys/pre-commit-hooks"``.
+    hook_ids : frozenset[str] or None, optional
+        Hook IDs that must be configured from the matching repository. IDs
+        must match exactly. When omitted, any hook with an ID is accepted.
 
     Returns
     -------
     bool or str
-        ``True`` when a matching repository defines a hook with an ID,
+        ``True`` when a matching repository defines an accepted hook,
         ``False`` when it does not, or an ``"ERROR: ..."`` message when the
         configuration is invalid.
     """
@@ -169,7 +174,12 @@ def _check_repository(repository_root: Path, repository_name: str) -> RuleCheckR
             isinstance(repository_url, str)
             and repository_url.rstrip("/").removesuffix(".git").endswith(f"/{repository_name}")
             and isinstance(hooks, list)
-            and any(isinstance(hook, dict) and isinstance(hook.get("id"), str) for hook in hooks)
+            and any(
+                isinstance(hook, dict)
+                and isinstance(hook.get("id"), str)
+                and (hook_ids is None or hook["id"] in hook_ids)
+                for hook in hooks
+            )
         ):
             return True
     return False
@@ -352,12 +362,29 @@ class PC004(PreCommit):
 
 
 class PC005(PreCommit):
-    """Ansys/pre-commit-hooks is configured."""
+    """The add-license-headers hook from ansys/pre-commit-hooks is configured."""
 
     @staticmethod
     def check(repository_root: Path, readme_file: str | None) -> RuleCheckResult:
-        """Return whether the shared Ansys repository has configured hooks."""
-        return _check_repository(repository_root, "ansys/pre-commit-hooks")
+        """Return whether the add-license-headers hook is configured.
+
+        Returns
+        -------
+        bool or str
+            ``True`` when ``ansys/pre-commit-hooks`` configures the
+            ``add-license-headers`` hook, otherwise an ``"ERROR: ..."`` message.
+            Other hooks from that repository, such as ``pyansys-quality-report``,
+            do not satisfy this rule.
+        """
+        result = _check_repository(
+            repository_root, "ansys/pre-commit-hooks", frozenset({"add-license-headers"})
+        )
+        if result is False:
+            return (
+                "ERROR: Add the add-license-headers hook from ansys/pre-commit-hooks; "
+                "it keeps source-file license headers and the LICENSE file up to date."
+            )
+        return result
 
 
 class PC006(PreCommit):
