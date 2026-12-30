@@ -41,6 +41,7 @@ _RECOMMENDED_HOOKS = {
     "PC009": "check-yaml",
     "PC010": "trailing-whitespace",
 }
+_PC005_MISSING_HOOK = "ERROR: Add the add-license-headers hook from ansys/pre-commit-hooks; "
 _VALID_CONFIGURATION = """\
 repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -56,6 +57,7 @@ repos:
   - id: codespell
 - repo: https://github.com/ansys/pre-commit-hooks
   hooks:
+  - id: add-license-headers
   - id: pyansys-quality-report
 - repo: local
   hooks:
@@ -72,6 +74,13 @@ repos:
 
 def _write_configuration(root: Path, content: str = _VALID_CONFIGURATION) -> None:
     (root / ".pre-commit-config.yaml").write_text(content, encoding="utf-8")
+
+
+def _is_missing_repository(rule_id: str, result: object) -> bool:
+    """Return whether a repository rule reported its required repository as missing."""
+    if rule_id == "PC005":
+        return isinstance(result, str) and result.startswith(_PC005_MISSING_HOOK)
+    return result is False
 
 
 def test_registry_contains_all_pre_commit_rules() -> None:
@@ -255,7 +264,7 @@ def test_repository_checks_reject_unrelated_repositories(
 ) -> None:
     _write_configuration(tmp_path, f"repos:\n- repo: {repository}\n  hooks: [{{id: example}}]\n")
 
-    assert repo_review_checks()[rule_id].check(tmp_path, None) is False
+    assert _is_missing_repository(rule_id, repo_review_checks()[rule_id].check(tmp_path, None))
 
 
 @pytest.mark.parametrize("hooks", ["[]", "null", "{}", "[null]", "[{name: example}]"])
@@ -269,7 +278,75 @@ def test_repository_checks_require_configured_hooks(
         f"- repo: https://github.com/ansys/pre-commit-hooks\n  hooks: {hooks}\n",
     )
 
-    assert repo_review_checks()[rule_id].check(tmp_path, None) is False
+    assert _is_missing_repository(rule_id, repo_review_checks()[rule_id].check(tmp_path, None))
+
+
+@pytest.mark.parametrize(
+    "hooks",
+    [
+        "[{id: pyansys-quality-report}]",
+        "[{id: tech-review}, {id: pyansys-quality-report}]",
+        "[{id: add-license-headers-wrapper}]",
+        "[{id: [add-license-headers]}]",
+        "[{id: other, name: add-license-headers}]",
+    ],
+)
+def test_pc005_requires_add_license_headers_hook(tmp_path: Path, hooks: str) -> None:
+    _write_configuration(
+        tmp_path, f"repos:\n- repo: https://github.com/ansys/pre-commit-hooks\n  hooks: {hooks}\n"
+    )
+
+    result = repo_review_checks()["PC005"].check(tmp_path, None)
+
+    assert isinstance(result, str)
+    assert result.startswith(_PC005_MISSING_HOOK)
+
+
+def test_pc005_ignores_add_license_headers_from_other_repositories(tmp_path: Path) -> None:
+    _write_configuration(
+        tmp_path,
+        "repos:\n- repo: local\n  hooks: [{id: add-license-headers}]\n"
+        "- repo: https://github.com/ansys/pre-commit-hooks\n"
+        "  hooks: [{id: pyansys-quality-report}]\n",
+    )
+
+    result = repo_review_checks()["PC005"].check(tmp_path, None)
+
+    assert isinstance(result, str)
+    assert result.startswith(_PC005_MISSING_HOOK)
+
+
+@pytest.mark.parametrize(
+    "hooks",
+    [
+        "[{id: add-license-headers}]",
+        "[{id: pyansys-quality-report}, {id: add-license-headers, args: [--start_year=2023]}]",
+    ],
+)
+def test_pc005_passes_with_add_license_headers_hook(tmp_path: Path, hooks: str) -> None:
+    _write_configuration(
+        tmp_path, f"repos:\n- repo: https://github.com/ansys/pre-commit-hooks\n  hooks: {hooks}\n"
+    )
+
+    assert repo_review_checks()["PC005"].check(tmp_path, None) is True
+
+
+def test_pc005_failure_is_reported_as_error(tmp_path: Path) -> None:
+    _write_configuration(
+        tmp_path,
+        _VALID_CONFIGURATION.replace("  - id: add-license-headers\n", ""),
+    )
+
+    results = {
+        result["id"]: result
+        for result in report._run_checks(tmp_path, selected_families={"pre_commit"})["results"]
+    }
+
+    assert results["PC005"]["status"] == "ERROR"
+    assert results["PC005"]["detail"].startswith("Add the add-license-headers hook")
+    assert all(
+        result["status"] == "PASSED" for rule_id, result in results.items() if rule_id != "PC005"
+    )
 
 
 def test_comments_and_unrelated_values_do_not_satisfy_checks(tmp_path: Path) -> None:
