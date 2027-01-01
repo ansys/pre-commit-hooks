@@ -29,7 +29,7 @@ repos:
   - id: gitleaks
 
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
+  rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
 
